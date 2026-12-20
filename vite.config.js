@@ -1,0 +1,35 @@
+import { defineConfig } from 'vite';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { VitePWA } from 'vite-plugin-pwa';
+
+export default defineConfig({
+  // [en]: RELATIVE PATHS SO ANY GITHUB PAGES REPO NAME WORKS
+  // [vn]: ĐƯỜNG DẪN TƯƠNG ĐỐI ĐỂ TÊN REPO NÀO CŨNG CHẠY
+  base: './',
+  plugins: [
+    svelte(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      manifest: {
+        name: 'Học tiếng Trung',
+        short_name: 'Tiếng Trung',
+        lang: 'vi',
+        display: 'standalone',
+        background_color: '#ffffff',
+        theme_color: '#0c2a68',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-mask.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,svg}'],
+        runtimeCaching: [
+          { urlPattern: /^https:\/\/fonts\.googleapis\.com\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'font-css' } },
+          { urlPattern: /^https:\/\/fonts\.gstatic\.com\//, handler: 'CacheFirst', options: { cacheName: 'font-files', cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 200, maxAgeSeconds: 31536000 } } }
+        ]
+      }
+    })
+  ]
+});

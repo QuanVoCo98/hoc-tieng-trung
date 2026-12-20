@@ -1,0 +1,3 @@
+Stroke data: hanzi-writer-data, from Make Me a Hanzi, derived from fonts by Arphic Technology (Arphic Public License).
+https://github.com/chanind/hanzi-writer-data
+Stroke animation: Hanzi Writer (MIT), https://hanziwriter.org
