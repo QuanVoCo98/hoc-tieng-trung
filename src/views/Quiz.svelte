@@ -1,10 +1,10 @@
 <script>
   import { onDestroy } from 'svelte';
-  import { finish } from '../lib/store.svelte.js';
+  import { app, finish } from '../lib/store.svelte.js';
   import { IDS } from '../lib/intro.js';
   import { PASS } from '../lib/progress.js';
   import { lessonQuiz, toneQuiz } from '../lib/quiz.js';
-  import { hasVoice, say } from '../lib/say.js';
+  import { sayWord } from '../lib/say.js';
   import Curve from '../parts/Curve.svelte';
   import Plate from '../parts/Plate.svelte';
   import Writer from '../parts/Writer.svelte';
@@ -15,26 +15,18 @@
   const q = $derived(list[i]);
   const score = $derived(Math.round((100 * hit) / list.length));
   const nextId = $derived(lesson ? IDS[IDS.indexOf(lesson.id) + 1] : null);
-  // [en]: BROWSERS LOAD THE VOICE LIST LATE
-  // [vn]: TRÌNH DUYỆT NẠP DANH SÁCH GIỌNG ĐỌC TRỄ
-  let voice = $state(hasVoice());
-  $effect(() => {
-    const load = () => { voice = hasVoice(); };
-    globalThis.speechSynthesis?.addEventListener('voiceschanged', load);
-    return () => globalThis.speechSynthesis?.removeEventListener('voiceschanged', load);
-  });
   const ASK = { tone: 'Chữ này mang thanh mấy?', sound: 'Bạn nghe thấy âm nào?', read: 'Cách đọc nào đúng?', mean: 'Nghĩa là gì?', write: 'Viết chữ này' };
   const audio = $derived(q && (q.kind === 'tone' || q.kind === 'sound'));
 
   // [en]: IN LISTENING QUESTIONS THE WORD IS SPOKEN FIRST AND SHOWN AFTER THE ANSWER
   // [vn]: CÂU NGHE: ĐỌC TRƯỚC, TRẢ LỜI XONG MỚI HIỆN CHỮ
-  $effect(() => { if (audio) say(q.it.zh); });
+  $effect(() => { if (audio) sayWord(q.it); });
   const next = () => { clearTimeout(timer); pick = null; i++; if (i === list.length) finish(lesson?.id, score, list.length); };
   const answer = (ok, value) => {
     if (pick !== null) return;
     pick = value;
     if (ok) hit++;
-    if (!audio) say(q.it.zh);
+    if (!audio) sayWord(q.it);
     if (ok) timer = setTimeout(next, 1300);
   };
   const again = () => { list = make(); i = 0; hit = 0; pick = null; };
@@ -50,8 +42,8 @@
       <p>{q.it.py}, {q.it.vi}. {q.it.note}.</p>
       {#key q}<Writer zh={q.it.zh} ondone={(miss) => answer(miss <= 2, 'x')} />{/key}
     {:else}
-      <div class="huge zh">{audio && voice && pick === null ? '?' : q.it.show}</div>
-      {#if audio}<button class="btn" onclick={() => say(q.it.zh)}>{voice ? 'Nghe lại' : 'Máy chưa có giọng đọc tiếng Trung'}</button>{/if}
+      <div class="huge zh">{audio && app.voice && pick === null ? '?' : q.it.show}</div>
+      {#if audio}<button class="btn" onclick={() => sayWord(q.it)}>{app.voice ? 'Nghe lại' : 'Máy chưa có giọng đọc tiếng Trung'}</button>{/if}
       <div class={q.kind === 'tone' ? 'tones' : 'opts'}>
         {#each q.opts as o}
           <button class={[q.kind === 'tone' && `t${o}`, pick !== null && o === q.right && 'good', pick === o && o !== q.right && 'wrong']} onclick={() => answer(o === q.right, o)}>

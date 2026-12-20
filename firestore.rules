@@ -5,8 +5,11 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['lessons', 'days'])
-        && request.resource.data.lessons is map && request.resource.data.days is map;
+        && request.resource.data.keys().hasOnly(['lessons', 'days', 'words', 'checks'])
+        && request.resource.data.lessons is map && request.resource.data.days is map
+        && request.resource.data.get('words', {}) is map && request.resource.data.get('checks', {}) is map
+        // An old app version does not know "words", so it may not overwrite a document that has them.
+        && (resource == null || !('words' in resource.data) || 'words' in request.resource.data);
     }
     // The review right can be read by its owner and set only in the console.
     match /roles/{uid} {

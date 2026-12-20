@@ -1,9 +1,11 @@
-import shi from 'hanzi-writer-data/十.json';
-import ren from 'hanzi-writer-data/人.json';
-import san from 'hanzi-writer-data/三.json';
+// [en]: STROKE FILES BY LEVEL, LOADED ONLY WHEN SOMEONE WRITES. MADE BY tools/strokes.mjs
+// [vn]: FILE NÉT CHỮ THEO CẤP, CHỈ TẢI KHI CẦN VIẾT. TẠO BẰNG tools/strokes.mjs
 import chuan from 'hanzi-writer-data/川.json';
-import yue from 'hanzi-writer-data/月.json';
-import guo from 'hanzi-writer-data/国.json';
-import xiao from 'hanzi-writer-data/小.json';
 
-export const STROKES = { 十: shi, 人: ren, 三: san, 川: chuan, 月: yue, 国: guo, 小: xiao };
+const files = {};
+const file = (n) => (files[n] ??= fetch(`strokes/${n}.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).catch((e) => { delete files[n]; throw e; }));
+export const strokeOf = async (c) => {
+  if (c === '川') return chuan;
+  for (const n of [1, 2, 3, 4, 5]) { const d = (await file(n))[c]; if (d) return d; }
+  throw Error(c);
+};

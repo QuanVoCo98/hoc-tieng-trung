@@ -28,6 +28,8 @@ const build = (kind, items, pool) => items.map((it) => {
   return { kind, it, right, opts };
 });
 export const lessonQuiz = (l) => build(l.kind, shuffle(l.items).slice(0, 10), l.items);
-export const TONE_POOL = LESSONS.filter((l) => l.kind === 'tone' || l.kind === 'sound').flatMap((l) => l.items);
+// [en]: ONE ENTRY PER CHARACTER, SO A ROUND NEVER REPEATS A WORD
+// [vn]: MỖI CHỮ CHỈ CÓ MỘT LẦN, NÊN MỘT LƯỢT CHƠI KHÔNG HỎI TRÙNG
+export const TONE_POOL = [...new Map(LESSONS.filter((l) => l.kind === 'tone' || l.kind === 'sound').flatMap((l) => l.items).map((x) => [x.zh, x])).values()];
 export const toneQuiz = () => build('tone', shuffle(TONE_POOL).slice(0, 10), TONE_POOL);
 // #endregion

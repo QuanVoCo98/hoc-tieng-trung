@@ -20,6 +20,7 @@
   "dependencies": {
     "firebase": "^13.5.1",
     "hanzi-writer": "^3.7.3",
-    "hanzi-writer-data": "^2.0.1"
+    "hanzi-writer-data": "^2.0.1",
+    "ts-fsrs": "^6.0.1"
   }
 }

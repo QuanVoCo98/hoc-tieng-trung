@@ -1,5 +1,5 @@
 import { firebaseConfig } from './firebase-config.js';
-import { app, setProgress, useAccount } from './store.svelte.js';
+import { app, mine, setProgress, useAccount } from './store.svelte.js';
 import { merge, same } from './progress.js';
 
 let A, auth;
@@ -21,7 +21,7 @@ export const startCloud = async () => {
       app.user = u && { uid: u.uid, email: u.email };
       if (!u) { useAccount(null, null); app.cloud = 'out'; return; }
       const me = F.doc(db, 'users', u.uid);
-      const send = () => F.setDoc(me, $state.snapshot(app.p)).catch(() => { if (app.user?.uid === u.uid) app.cloud = 'error'; });
+      const send = () => F.setDoc(me, mine()).catch(() => { if (app.user?.uid === u.uid) app.cloud = 'error'; });
       app.cloud = 'wait';
       useAccount(u.uid, send);
       // [en]: REVIEW RIGHT IS GIVEN ONLY IN THE FIREBASE CONSOLE
@@ -31,8 +31,8 @@ export const startCloud = async () => {
       // [vn]: ĐỒNG BỘ TRỰC TIẾP: GỘP BẢN TRÊN MẠNG, CHỈ GỬI PHẦN CÒN THIẾU
       stop = F.onSnapshot(me, (s) => {
         if (s.metadata.fromCache && !s.exists()) return;
-        const all = merge(s.data(), app.p);
-        if (!same(all, app.p)) setProgress(all);
+        const all = merge(s.data(), mine());
+        if (!same(all, mine())) setProgress(all);
         if (!same(all, s.data())) send();
         app.cloud = 'ok';
       }, () => { app.cloud = 'error'; });

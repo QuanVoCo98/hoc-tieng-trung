@@ -25,7 +25,7 @@ const TONES = [
 const INITIALS = [
   { id: 'ini-1', title: 'Thanh mẫu b p m f d t n l', glyph: 'b', kind: 'sound',
     text: 'Chú ý cặp không bật hơi và bật hơi: b – p, d – t. Đặt tay trước miệng, đọc p và t phải thấy luồng hơi.',
-    items: [sound('b', '波', 'bō', 'sóng', 'Như "p" đọc nhẹ, không bật hơi'), sound('p', '坡', 'pō', 'con dốc', 'Như b nhưng bật hơi mạnh'), sound('m', '摸', 'mō', 'sờ', 'Như "m"'), sound('f', '佛', 'fó', 'Phật', 'Như "ph"'), sound('d', '得', 'dé', 'được', 'Như "t" tiếng Việt'), sound('t', '特', 'tè', 'đặc biệt', 'Như "th" tiếng Việt'), sound('n', '你', 'nǐ', 'bạn', 'Như "n"'), sound('l', '乐', 'lè', 'vui', 'Như "l"')] },
+    items: [sound('b', '波', 'bō', 'sóng', 'Như "p" đọc nhẹ, không bật hơi'), sound('p', '坡', 'pō', 'con dốc', 'Như b nhưng bật hơi mạnh'), sound('m', '摸', 'mō', 'sờ', 'Như "m"'), sound('f', '佛', 'fó', 'Phật', 'Như "ph"'), sound('d', '德', 'dé', 'đạo đức', 'Như "t" tiếng Việt'), sound('t', '特', 'tè', 'đặc biệt', 'Như "th" tiếng Việt'), sound('n', '你', 'nǐ', 'bạn', 'Như "n"'), sound('l', '乐', 'lè', 'vui', 'Như "l"')] },
   { id: 'ini-2', title: 'Thanh mẫu g k h j q x', glyph: 'j', kind: 'sound',
     text: 'g – k và j – q là hai cặp không bật hơi và bật hơi. j, q, x chỉ đi với i và ü.',
     items: [sound('g', '哥', 'gē', 'anh trai', 'Như "c" trong "cơ"'), sound('k', '科', 'kē', 'khoa', 'Như g nhưng bật hơi mạnh'), sound('h', '喝', 'hē', 'uống', 'Gần "kh", nhẹ hơn'), sound('j', '鸡', 'jī', 'gà', 'Gần "ch", môi dẹt'), sound('q', '七', 'qī', 'bảy', 'Như j nhưng bật hơi mạnh'), sound('x', '西', 'xī', 'phía tây', 'Gần "x", môi kéo ngang')] },

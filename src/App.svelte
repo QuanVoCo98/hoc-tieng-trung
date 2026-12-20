@@ -1,11 +1,28 @@
 <script>
   import { startCloud } from './lib/cloud.svelte.js';
+  import { app } from './lib/store.svelte.js';
+  import { LEVELS, TOPICS, WORDS } from './lib/words.js';
   import { LESSONS } from './lib/intro.js';
+  import { SCENES } from './lib/scenes.js';
+  import { TALKS } from './lib/talks.js';
+  import { hush } from './lib/say.js';
   import Today from './views/Today.svelte';
   import Learn from './views/Learn.svelte';
   import Intro from './views/Intro.svelte';
   import Lesson from './views/Lesson.svelte';
   import Quiz from './views/Quiz.svelte';
+  import Words from './views/Words.svelte';
+  import Topic from './views/Topic.svelte';
+  import Word from './views/Word.svelte';
+  import Session from './views/Session.svelte';
+  import Review from './views/Review.svelte';
+  import Match from './views/Match.svelte';
+  import Rain from './views/Rain.svelte';
+  import Order from './views/Order.svelte';
+  import Write from './views/Write.svelte';
+  import Talk from './views/Talk.svelte';
+  import Hear from './views/Hear.svelte';
+  import Speak from './views/Speak.svelte';
   import Play from './views/Play.svelte';
   import Listen from './views/Listen.svelte';
   import Me from './views/Me.svelte';
@@ -20,16 +37,34 @@
   ];
   const parse = () => {
     const [page, id] = location.hash.slice(1).split('/');
-    const lesson = LESSONS.find((l) => l.id === id);
+    const lesson = LESSONS.find((l) => l.id === id), topic = TOPICS.find((t) => t.id === id), scene = [...SCENES, ...TALKS].find((s) => s.id === id);
     if (page === 'nhap-mon') return { tab: 'hoc', View: Intro };
-    if (page === 'bai' && lesson) return { tab: 'hoc', View: Lesson, lesson };
-    if (page === 'kiem-tra' && lesson) return { tab: 'hoc', View: Quiz, lesson };
+    if (page === 'bai' && lesson) return { tab: 'hoc', View: Lesson, props: { lesson } };
+    if (page === 'kiem-tra' && lesson) return { tab: 'hoc', View: Quiz, props: { lesson } };
     if (page === 'san-thanh') return { tab: 'choi', View: Quiz };
+    const level = LEVELS.find((l) => page === l.page || (page === 'hoc-tu' && id === String(l.id)));
+    if (level && page !== 'hoc-tu') return { tab: 'hoc', View: Words, props: { level } };
+    if (page === 'duyet') return { tab: 'hoc', View: Review };
+    if (page === 'hoc-tu') return { tab: level ? 'hoc' : 'hom-nay', View: Session, props: { level } };
+    if (page === 'chu-de' && topic) return { tab: 'hoc', View: Topic, props: { topic } };
+    if (page === 'hoc-bai' && topic) return { tab: 'hoc', View: Session, props: { topic } };
+    if (page === 'tu' && WORDS[id]) return { tab: 'hoc', View: Word, props: { index: Number(id) } };
+    if (page === 'viet') return { tab: topic ? 'hoc' : 'choi', View: Write, props: { topic } };
+    if (page === 'xep-cau') return { tab: 'choi', View: Order };
+    if (page === 'ghep-cap') return { tab: 'choi', View: Match };
+    if (page === 'mua-chu') return { tab: 'choi', View: Rain };
+    if (page === 'dien-tu') return { tab: 'choi', View: Session, props: { game: true } };
+    if (page === 'canh' && scene) return { tab: 'nghe', View: Talk, props: { scene } };
+    if (page === 'nghe-bai' && topic) return { tab: 'nghe', View: Hear, props: { topic } };
+    if (page === 'nghe-cap' && LEVELS[id - 1]) return { tab: 'nghe', View: Hear, props: { level: LEVELS[id - 1] } };
+    if (page === 'nghe-tu') return { tab: 'nghe', View: Hear, props: { kind: id } };
+    if (page === 'noi') return { tab: 'nghe', View: Speak, props: { topic } };
+    if (page === 'dong-vai' && scene) return { tab: 'nghe', View: Speak, props: { scene } };
     const t = TABS.find((x) => x[0] === page) ?? TABS[0];
     return { tab: t[0], View: t[3] };
   };
   let route = $state.raw(parse());
-  const move = () => { globalThis.speechSynthesis?.cancel(); route = parse(); scrollTo(0, 0); };
+  const move = () => { hush(); route = parse(); scrollTo(0, 0); };
   // #endregion
 
   startCloud();
@@ -43,5 +78,6 @@
   {/each}
 </nav>
 <main>
-  {#key route}<route.View lesson={route.lesson} />{/key}
+  {#if app.sim}<p class="simbar">Đang xem như: {app.sim}. <a href="#duyet">Đổi hoặc thoát</a></p>{/if}
+  {#key route}<route.View {...route.props} />{/key}
 </main>

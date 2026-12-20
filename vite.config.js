@@ -24,8 +24,9 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,png,svg}', 'strokes/*.json'],
         runtimeCaching: [
+          { urlPattern: /\/mp3\/\w+\.mp3$/, handler: 'CacheFirst', options: { cacheName: 'tieng', rangeRequests: true, cacheableResponse: { statuses: [200] } } },
           { urlPattern: /^https:\/\/fonts\.googleapis\.com\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'font-css' } },
           { urlPattern: /^https:\/\/fonts\.gstatic\.com\//, handler: 'CacheFirst', options: { cacheName: 'font-files', cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 200, maxAgeSeconds: 31536000 } } }
         ]

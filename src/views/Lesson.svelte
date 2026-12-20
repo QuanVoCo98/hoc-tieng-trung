@@ -3,14 +3,14 @@
   import { IDS } from '../lib/intro.js';
   import { isOpen } from '../lib/progress.js';
   import { toneOf } from '../lib/quiz.js';
-  import { say } from '../lib/say.js';
+  import { sayWord } from '../lib/say.js';
   import Curve from '../parts/Curve.svelte';
   import Writer from '../parts/Writer.svelte';
 
   let { lesson } = $props();
   const open = $derived(isOpen(app.p, IDS, IDS.indexOf(lesson.id), app.reviewer));
   let show = $state('');
-  const tap = (it) => { say(it.zh); show = ''; if (lesson.kind === 'write') queueMicrotask(() => { show = it.zh; }); };
+  const tap = (it) => { sayWord(it); show = ''; if (lesson.kind === 'write') queueMicrotask(() => { show = it.zh; }); };
 </script>
 
 <div class="in stackv">
@@ -20,11 +20,11 @@
     <p>{lesson.text}</p>
     {#if lesson.id === 'tone-1'}
       <div class="tones">
-        {#each lesson.items.slice(0, 4) as it, i}<button class="t{i + 1}" onclick={() => say(it.zh)}><Curve n={i + 1} />{it.py}</button>{/each}
+        {#each lesson.items.slice(0, 4) as it, i}<button class="t{i + 1}" onclick={() => sayWord(it)}><Curve n={i + 1} />{it.py}</button>{/each}
       </div>
     {/if}
     {#if show}<Writer zh={show} />{/if}
-    <p class="m">Bấm vào từng dòng để nghe.</p>
+    <p class="m">{app.voice ? 'Bấm vào từng dòng để nghe.' : 'Máy này chưa có giọng đọc tiếng Trung nên bấm vào sẽ không có tiếng.'}</p>
     <div class="items">
       {#each lesson.items as it}
         <button class="item" onclick={() => tap(it)}>

@@ -2,6 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GROUPS, IDS, LESSONS } from '../src/lib/intro.js';
 import { lessonQuiz, toneOf, toneQuiz, TONE_POOL } from '../src/lib/quiz.js';
+import { LEVELS, WORDS } from '../src/lib/words.js';
+import { SCENES } from '../src/lib/scenes.js';
+import { TALKS } from '../src/lib/talks.js';
+import { allClips, clipId } from '../src/lib/clips.js';
+import { chars, grade, numbers, syllables } from '../src/lib/speak.js';
+import { join, silence, talkSteps, wordSteps } from '../src/lib/track.js';
+import { ask, clashes, gameWords, image, round, sameOrder, tiles } from '../src/lib/ask.js';
+import { dailyPlan, due, gradeWord, known } from '../src/lib/srs.js';
+import { existsSync, readFileSync } from 'node:fs';
 import { empty, isOpen, merge, passed, record, same, streak } from '../src/lib/progress.js';
 
 test('content: ids unique, 100 radicals, no empty fields', () => {
@@ -37,7 +46,7 @@ test('progress: pass mark, unlock order, skip test, reviewer', () => {
 test('sync: merge gives the same result in any order and never loses work', () => {
   const a = record(empty(), 'x', 90, 10, '2026-12-20'), b = record(record(empty(), 'x', 40, 5, '2026-12-20'), 'y', 100, 8, '2026-12-21');
   assert.ok(same(merge(a, b), merge(b, a)));
-  assert.deepEqual(merge(a, b), { lessons: { x: 90, y: 100 }, days: { '2026-12-20': 10, '2026-12-21': 8 } });
+  assert.deepEqual(merge(a, b), { ...empty(), lessons: { x: 90, y: 100 }, days: { '2026-12-20': 10, '2026-12-21': 8 } });
   assert.ok(same(merge(merge(a, b), b), merge(a, b)));
   assert.ok(same(merge(undefined, a), a) && !same(a, undefined));
 });
@@ -46,4 +55,108 @@ test('streak: counts back from today, or yesterday if today is empty', () => {
   assert.equal(streak({ '2026-12-31': 3, '2026-12-30': 1 }, now), 2);
   assert.equal(streak({ '2027-01-01': 1, '2026-12-31': 3 }, now), 2);
   assert.equal(streak({ '2026-12-30': 1 }, now), 0);
+});
+
+const han = (s) => s.replace(/[^\u4e00-\u9fff]/g, '');
+const inList = (t, level) => { const ok = [true]; for (let i = 0; i < t.length; i++) if (ok[i]) for (const w of WORDS) if ((w.level === level || w.level <= Math.min(level, 3)) && t.startsWith(w.zh, i)) ok[i + w.zh.length] = true; else if (level > 1 && t[i] === '没') ok[i + 1] = true; return !!ok[t.length]; };
+const at = (d) => new Date(2027, 0, d, 9);
+test('words: 300 + 200 + 500 HSK, 160 + 120 work words, sentences stay inside the level, every picture exists', () => {
+  assert.equal(new Set(WORDS.map((w) => w.key)).size, 1280);
+  assert.deepEqual(LEVELS.map((l) => l.words.length), [300, 200, 500, 160, 120]);
+  assert.ok(LEVELS.every((l) => l.topics.every((t) => t.words.length === 10 && t.glyph)));
+  for (const w of WORDS) {
+    assert.ok(w.py && w.vi && w.exPy && w.exVi && w.ex.includes(w.zh) && inList(han(w.ex), w.level), w.zh);
+    if (image(w)) assert.ok(existsSync(new URL('../public/' + image(w), import.meta.url)), w.pic);
+    if (w.pic[0] === '@') assert.ok(SCENES.some((s) => s.id === w.pic.slice(1)), w.pic);
+  }
+  for (const s of [...SCENES, ...TALKS]) {
+    for (const [who, , zh] of s.lines) assert.ok(inList(han(zh), s.level) && s.art.includes(`data-who="${who}"`), zh);
+    for (const m of s.art.matchAll(/href="(emo[^"]+)"/g)) assert.ok(existsSync(new URL('../public/' + m[1], import.meta.url)), m[1]);
+  }
+});
+test('questions: four options with one right answer, for every word and kind', () => {
+  for (const w of WORDS) for (const kind of ['mean', 'hear', 'zh', 'gap', ...(image(w) ? ['pick'] : [])]) {
+    const { opts } = ask(w, kind), wrong = opts.filter((o) => o !== w);
+    assert.equal(opts.length, 4, w.zh); assert.equal(wrong.length, 3, w.zh); assert.ok(!clashes(w, wrong), w.zh);
+    assert.equal(new Set(opts.map((o) => o.vi)).size, 4, w.zh);
+    if (kind === 'pick') assert.equal(new Set(opts.map(image)).size, 4, w.zh);
+  }
+});
+test('spaced repetition: gaps grow, a miss brings the word back, one grade a day', () => {
+  let p = gradeWord(empty(), '猫', true, at(1)), card = p.words['猫'];
+  assert.equal(gradeWord(p, '猫', false, new Date(2027, 0, 1, 22)), p);
+  let gap = 0;
+  for (let i = 0; i < 4; i++) { const d = new Date(card[0]); assert.ok(d - card[5] > gap); gap = d - card[5]; card = (p = gradeWord(p, '猫', true, d)).words['猫']; }
+  const miss = gradeWord(p, '猫', false, new Date(card[0])).words['猫'];
+  assert.ok(miss[0] - miss[5] < gap && miss[4] === 1 && miss[6] === +at(1));
+});
+test('daily plan: 120 days with no backlog, all 1280 words learned', () => {
+  let p = empty(), most = 0;
+  for (let d = 1; d <= 120; d++) {
+    for (let lap = 0; lap < 15; lap++) { const { old, add } = dailyPlan(p, at(d)); assert.ok(old.length <= 14 && add.length <= 6); for (const [i, w] of [...old, ...add].entries()) p = gradeWord(p, w.key, i % 8 !== 7, at(d)); }
+    most = Math.max(most, due(p, at(d)).length);
+  }
+  assert.equal(known(p).length, 1280); assert.equal(most, 0);
+});
+test('round: a new word is shown before it is asked, games mix old and new', () => {
+  const add = WORDS.slice(0, 6), old = WORDS.slice(20, 34), list = round(empty(), old, add, true);
+  assert.equal(list.length, 26);
+  for (const w of add) assert.ok(list.findIndex((q) => q.w === w && q.kind === 'card') < list.findIndex((q) => q.w === w && q.kind !== 'card'));
+  let p = empty(); for (const w of old) p = gradeWord(p, w.key, true, at(1));
+  const mix = gameWords(p, 10); assert.equal(new Set(mix).size, 10); assert.equal(mix.filter((w) => p.words[w.key]).length, 7);
+  assert.equal(new Set(gameWords(empty(), 40)).size, 40);
+});
+test('sync: the newest card and review mark win, in any order', () => {
+  const a = { ...empty(), words: { 猫: [9, 1, 1, 1, 0, 5, 1] }, checks: { 猫: [7, 'Đạt', ''] } }, b = { ...empty(), words: { 猫: [8, 1, 1, 2, 1, 6, 1] }, checks: { 猫: [6, 'Sai hình', 'x'] } };
+  assert.ok(same(merge(a, b), merge(b, a)) && !same(a, b));
+  assert.equal(merge(a, b).words['猫'][5], 6); assert.equal(merge(a, b).checks['猫'][1], 'Đạt');
+  assert.deepEqual(merge({ lessons: { x: 1 }, days: {} }, empty()), { ...empty(), lessons: { x: 1 } });
+});
+test('sentence order: tiles rebuild the sentence, time word may move', () => {
+  let n = 0;
+  for (const w of WORDS) { const t = tiles(w.ex); if (t.length) { n++; assert.equal(t.join(''), han(w.ex), w.ex); } }
+  assert.ok(n > 700, String(n));
+  assert.ok(sameOrder(['我', '今天', '很', '忙'], ['今天', '我', '很', '忙']) && !sameOrder(['很', '我', '忙'], ['我', '很', '忙']));
+});
+test('strokes: every character of every word and beginner lesson can be written', () => {
+  const have = new Set(['川', ...LEVELS.flatMap((l) => Object.keys(JSON.parse(readFileSync(new URL(`../public/strokes/${l.id}.json`, import.meta.url), 'utf8'))))]);
+  for (const w of WORDS) for (const c of w.zh) assert.ok(have.has(c), c);
+  for (const l of LESSONS.filter((x) => x.kind === 'write')) for (const i of l.items) assert.ok(have.has(i.zh), i.zh);
+});
+test('daily plan: new words continue the level learned last', () => {
+  const w2 = LEVELS[1].words[0], now = new Date(2027, 0, 1, 9), later = new Date(2027, 0, 2, 9);
+  const p = gradeWord(gradeWord(empty(), WORDS[0].key, true, now), w2.key, true, later);
+  assert.ok(dailyPlan(p, later).add.every((w) => w.level === 2));
+  assert.ok(dailyPlan(empty(), now).add.every((w) => w.level === 1));
+});
+test('talks: 12 long ones, every line complete, ids unique', () => {
+  assert.equal(TALKS.length, 12); assert.equal(new Set([...SCENES, ...TALKS].map((s) => s.id)).size, SCENES.length + 12);
+  for (const s of TALKS) { assert.ok(s.lines.length >= 12, s.id); for (const l of s.lines) assert.ok(l.length === 5 && l.every(Boolean), s.id + l[2]); }
+});
+test('audio: different clips never share a file name', () => {
+  const ids = new Map();
+  for (const c of allClips()) { const id = clipId(c), text = c.join('|'); assert.match(id, /^[0-9a-z]{6}$/); assert.equal(ids.get(id) ?? text, text); ids.set(id, text); }
+});
+test('audio: one long track, every step starts where the sound before it ends', async () => {
+  assert.equal(silence(1.2).length, 50 * 144);
+  const steps = [{ url: 'a', gap: 1.2, item: 1 }, { url: 'b', gap: 0.6, item: 2 }, { url: 'a', gap: 0, item: 1 }];
+  const { blob, marks, length } = await join(steps, async (u) => silence(u === 'a' ? 2.4 : 4.8));
+  assert.deepEqual(marks.map((m) => Math.round(m.at * 10) / 10), [0, 3.6, 9]); assert.equal(blob.size, length * 6000);
+  const w = WORDS.slice(0, 2); assert.equal(wordSteps(w, { vi: true, ex: true }).length, 8); assert.equal(wordSteps(w, { vi: false, ex: false }).length, 4);
+  assert.equal(talkSteps([TALKS[0]], { vi: true }).length, TALKS[0].lines.length * 3);
+});
+
+test('speaking: every pinyin splits into one syllable per character', () => {
+  const rows = [...WORDS.flatMap((w) => [[w.zh, w.py], [w.ex, w.exPy]]), ...[...SCENES, ...TALKS].flatMap((s) => s.lines.map((l) => [l[2], l[3]]))];
+  for (const [zh, py] of rows) assert.equal(syllables(zh, py)?.length, chars(zh).length, zh);
+  assert.deepEqual(syllables('可能', 'kěnéng'), ['kě', 'néng']); assert.deepEqual(syllables('面条儿', 'miàntiáor'), ['miàn', 'tiáo', 'r']);
+});
+test('speaking: same sound passes, other tone is marked, digits are read, silence scores zero', () => {
+  const s = (zh, py, ...t) => grade(zh, py, t).list.map((x) => x.state).join('');
+  assert.equal(s('她是老师。', 'Tā shì lǎoshī.', '他是老师'), '2222');
+  assert.equal(s('我想买这个。', 'Wǒ xiǎng mǎi zhège.', '我想卖这个'), '22122');
+  assert.equal(s('五十八块钱。', 'Wǔshíbā kuài qián.', '58块钱'), '22222');
+  assert.equal(s('我喝茶。', 'Wǒ hē chá.', '你好', '我喝茶'), '222'); assert.equal(s('我喝茶。', 'Wǒ hē chá.', ''), '000');
+  assert.equal(grade('我喝茶。', 'Wǒ hē chá.', ['我喝']).ok, false);
+  assert.deepEqual(['10', '20', '110', '1005', '2000', '2025年', '2:30', '3.5', '50%'].map(numbers), ['十', '二十', '一百一十', '一千零五', '二千', '二零二五年', '二点半', '三点五', '百分之五十']);
 });

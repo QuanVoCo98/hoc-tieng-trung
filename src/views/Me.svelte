@@ -1,12 +1,16 @@
 <script>
-  import { app } from '../lib/store.svelte.js';
+  import { app, now } from '../lib/store.svelte.js';
   import { forgot, google, signIn, signOut, signUp } from '../lib/cloud.svelte.js';
+  import { LEVELS, WORDS } from '../lib/words.js';
   import { GROUPS, IDS } from '../lib/intro.js';
   import { passed, streak } from '../lib/progress.js';
+  import { due, known } from '../lib/srs.js';
   import Head from '../parts/Head.svelte';
 
   const done = $derived(IDS.filter((id) => passed(app.p, id)).length);
-  const run = $derived(streak(app.p.days));
+  const run = $derived(streak(app.p.days, now()));
+  const learned = $derived(known(app.p));
+  const firm = $derived(learned.filter((w) => app.p.words[w.key][1] >= 30).length);
   const STATE = { wait: 'Đang đồng bộ', ok: 'Đã đồng bộ', error: 'Chưa đồng bộ được. Tiến độ vẫn lưu trên máy này.' };
   let email = $state(''), pass = $state(''), msg = $state(''), bad = $state(false), busy = $state(false);
 
@@ -17,9 +21,16 @@
   // #endregion
 </script>
 
-<Head title="{done}/{IDS.length} bài đã qua" text={run ? `${run} ngày học liên tiếp.` : 'Làm một bài kiểm tra để bắt đầu chuỗi ngày học.'} />
+<Head title="{learned.length} từ, {done} bài đã qua" text={run ? `${run} ngày học liên tiếp.` : 'Làm một bài kiểm tra để bắt đầu chuỗi ngày học.'} />
 <div class="in two">
   <section class="stackv">
+    <h2>Từ vựng</h2>
+    {#each LEVELS as l}
+      {@const n = known(app.p, l.words).length}
+      <div><div class="row"><h3>{l.name}</h3><span>{n}/{l.words.length}</span></div><div class="bar"><i style="width:{(100 * n) / l.words.length}%"></i></div></div>
+    {/each}
+    <div><div class="row"><h3>Nhớ chắc</h3><span>{firm}/{WORDS.length}</span></div><div class="bar"><i style="width:{(100 * firm) / WORDS.length}%"></i></div></div>
+    <p class="m">{due(app.p, now()).length} từ đến hạn ôn hôm nay.</p>
     <h2>Tiến độ Nhập môn</h2>
     {#each GROUPS as [name, list]}
       {@const n = list.filter((l) => passed(app.p, l.id)).length}
@@ -30,7 +41,7 @@
     <h2>Tài khoản</h2>
     {#if app.user}
       <div class="set"><span><h3>{app.user.email}</h3><small>{STATE[app.cloud]}</small></span></div>
-      {#if app.reviewer}<p class="banner"><b>Quyền kiểm duyệt.</b> Tất cả bài học đã mở.</p>{/if}
+      {#if app.reviewer}<p class="banner"><b>Quyền kiểm duyệt.</b> Tất cả bài học đã mở.</p><a class="btn" href="#duyet">Bảng duyệt từ</a>{/if}
       <button class="btn" onclick={() => go(signOut)}>Đăng xuất</button>
     {:else if app.cloud === 'none'}
       <p>Tiến độ đang lưu trên máy này. Đăng nhập sẽ dùng được sau khi nối Firebase.</p>
