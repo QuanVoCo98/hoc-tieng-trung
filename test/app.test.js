@@ -5,7 +5,7 @@ import { lessonQuiz, toneOf, toneQuiz, TONE_POOL } from '../src/lib/quiz.js';
 import { LEVELS, WORDS } from '../src/lib/words.js';
 import { SCENES } from '../src/lib/scenes.js';
 import { TALKS } from '../src/lib/talks.js';
-import { allClips, clipId } from '../src/lib/clips.js';
+import { allClips, clipId, exClip, lineClip, lineVi, meanClip, wordClip } from '../src/lib/clips.js';
 import { chars, grade, numbers, syllables } from '../src/lib/speak.js';
 import { join, silence, talkSteps, wordSteps } from '../src/lib/track.js';
 import { ask, clashes, gameWords, image, round, sameOrder, tiles } from '../src/lib/ask.js';
@@ -159,4 +159,14 @@ test('speaking: same sound passes, other tone is marked, digits are read, silenc
   assert.equal(s('我喝茶。', 'Wǒ hē chá.', '你好', '我喝茶'), '222'); assert.equal(s('我喝茶。', 'Wǒ hē chá.', ''), '000');
   assert.equal(grade('我喝茶。', 'Wǒ hē chá.', ['我喝']).ok, false);
   assert.deepEqual(['10', '20', '110', '1005', '2000', '2025年', '2:30', '3.5', '50%'].map(numbers), ['十', '二十', '一百一十', '一千零五', '二千', '二零二五年', '二点半', '三点五', '百分之五十']);
+});
+test('audio: voices are mixed, an example follows its word, every sound the app can ask for is in the list', () => {
+  const ids = new Set(allClips().map(clipId)), voices = (f) => WORDS.filter((w) => 'mw'.includes(f(w)[0])).length / WORDS.length;
+  for (const f of [wordClip, meanClip]) assert.ok(voices(f) > 0.45 && voices(f) < 0.55);
+  for (const w of WORDS) assert.equal(exClip(w)[0], wordClip(w)[0]);
+  for (const w of [...WORDS.flatMap((w) => [wordClip(w), meanClip(w), exClip(w)]), ...LESSONS.flatMap((l) => l.items.map(wordClip)), ...TONE_POOL.map(wordClip)]) assert.ok(ids.has(clipId(w)));
+  for (const s of [...SCENES, ...TALKS]) {
+    for (const l of s.lines) { assert.ok(ids.has(clipId(lineClip(s, l))) && ids.has(clipId(lineVi(s, l)))); assert.equal(lineVi(s, l)[0], lineClip(s, l)[0] === 'm' ? 'w' : 'v'); }
+    assert.equal(new Set(s.lines.map((l) => lineClip(s, l)[0])).size, 2, s.id);
+  }
 });

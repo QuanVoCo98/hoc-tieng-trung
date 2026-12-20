@@ -1,16 +1,16 @@
-import { exClip, lineClip, viClip, wordClip } from './clips.js';
+import { exClip, lineClip, lineVi, meanClip, wordClip } from './clips.js';
 
 // #region WHAT TO PLAY
 // [en]: STEP = [CLIP, SECONDS OF SILENCE AFTER IT, ITEM SHOWN MEANWHILE]
 // [vn]: BƯỚC = [CLIP, SỐ GIÂY LẶNG SAU ĐÓ, MỤC ĐANG HIỂN THỊ]
 export const wordSteps = (words, { vi, ex }) => words.flatMap((w) => [
-  [wordClip(w), 1.5, w], ...(vi ? [[viClip(w.vi), 0.6, w]] : []), [wordClip(w), ex ? 0.8 : 1.5, w], ...(ex ? [[exClip(w), 1.5, w]] : [])
+  [wordClip(w), 1.5, w], ...(vi ? [[meanClip(w), 0.6, w]] : []), [wordClip(w), ex ? 0.8 : 1.5, w], ...(ex ? [[exClip(w), 1.5, w]] : [])
 ]);
 // [en]: THE WHOLE TALK IN CHINESE, THEN AGAIN WITH THE MEANING AFTER EACH SENTENCE
 // [vn]: CẢ BÀI TIẾNG TRUNG, RỒI LẦN HAI CÓ NGHĨA SAU MỖI CÂU
 export const talkSteps = (scenes, { vi }) => scenes.flatMap((s) => [
   ...s.lines.map((l, i) => [lineClip(s, l), i === s.lines.length - 1 ? 2 : 0.7, l, s]),
-  ...(vi ? s.lines.flatMap((l) => [[lineClip(s, l), 0.5, l, s], [viClip(l[4]), 1, l, s]]) : [])
+  ...(vi ? s.lines.flatMap((l) => [[lineClip(s, l), 0.5, l, s], [lineVi(s, l), 1, l, s]]) : [])
 ]);
 // #endregion
 
