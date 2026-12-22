@@ -4,14 +4,15 @@
   import { IDS } from '../lib/intro.js';
   import { dayKey, empty } from '../lib/progress.js';
   import { due, fresh, grade, known } from '../lib/srs.js';
+  import { todo } from '../lib/admin.js';
+  import Scope from '../parts/Scope.svelte';
 
   // #region MARKS
-  const bad = (w) => { const c = app.p.checks[w.key]; return !!c && c[1] !== 'Đạt' && !!(c[1] || c[2]); };
-  const left = $derived(WORDS.filter((w) => !app.p.checks[w.key]?.[1] && !bad(w)));
-  const wrong = $derived(WORDS.filter(bad));
+  const left = $derived(WORDS.filter((w) => !app.p.checks[w.key]?.slice(1).some(Boolean)));
+  const list = $derived([...todo(app.p.checks, 'Tôi'), ...app.notes.flatMap((n) => todo(n.checks, n.name))]);
   let msg = $state('');
   const copy = async () => {
-    const text = wrong.map((w) => `${LEVELS[w.level - 1].name}: ${w.zh} (${w.py}, ${w.vi}): ${[app.p.checks[w.key][1], app.p.checks[w.key][2]].filter(Boolean).join('. ')}`).join('\n');
+    const text = list.map((x) => `${x.w ? LEVELS[x.w.level - 1].name : 'Màn hình'}: ${x.name}: ${x.text}`).join('\n');
     try { await navigator.clipboard.writeText(text); msg = 'Đã chép. Dán vào khung chat để gửi.'; } catch { msg = text; }
   };
   // #endregion
@@ -37,16 +38,20 @@
 
 <div class="in stackv">
   <a class="back" href="#hoc">‹ Kho bài học</a>
-  <h1>Bảng duyệt từ</h1>
+  <h1>Bảng admin</h1>
   {#if app.reviewer}
     <div class="bar"><i style="width:{(100 * (WORDS.length - left.length)) / WORDS.length}%"></i></div>
-    <div class="row"><p>Đã duyệt {WORDS.length - left.length}/{WORDS.length} từ, {wrong.length} từ cần sửa.</p>{#if left.length}<a class="cta" href="#tu/{WORDS.indexOf(left[0])}">Duyệt từ kế tiếp</a>{/if}</div>
+    <div class="row"><p>Đã duyệt {WORDS.length - left.length}/{WORDS.length} từ, {list.length} góp ý chờ xử lý.</p>{#if left.length}<a class="cta" href="#tu/{WORDS.indexOf(left[0])}">Duyệt từ kế tiếp</a>{/if}</div>
     <p class="m">{#each LEVELS as l, n}{n ? ', ' : ''}{l.name}: {l.words.filter((w) => !left.includes(w)).length}/{l.words.length}{/each}.</p>
-    {#if wrong.length}
-      <div class="row"><h2>Từ cần sửa</h2><button class="btn" onclick={copy}>Chép danh sách</button></div>
+    {#if !app.shared}<p class="err">Chưa gửi được góp ý cho admin khác. Góp ý vẫn lưu trong tài khoản của bạn.</p>{/if}
+    {#if list.length}
+      <div class="row"><h2>Góp ý chờ xử lý</h2><button class="btn" onclick={copy}>Chép danh sách</button></div>
       {#if msg}<p role="status" style="white-space:pre-wrap">{msg}</p>{/if}
-      <div class="words">{#each wrong as w}<a href="#tu/{WORDS.indexOf(w)}"><span class="zh">{w.zh}</span><span><b>{app.p.checks[w.key][1] || 'Có ghi chú'}</b><br>{app.p.checks[w.key][2] || w.vi}</span></a>{/each}</div>
+      <div class="words">{#each list as x}<a href={x.w ? `#tu/${WORDS.indexOf(x.w)}` : `#${x.key.slice(1)}`}><span class="zh">{x.w?.zh ?? '★'}</span><span><b>{x.name}</b><br>{x.text}<br><small>{x.who}, {new Date(x.time).toLocaleDateString('vi-VN')}</small></span></a>{/each}</div>
     {/if}
+    <h2>Chơi không giới hạn</h2>
+    <p class="m">Chọn cấp hoặc bài bất kỳ, rồi vào Chơi hoặc Nghe nói. Kết quả không được lưu.</p>
+    <Scope />
     <h2>Xem như người học khác</h2>
     <p class="m">Chỉ để xem thử. Kết quả học khi đang xem thử không được lưu.</p>
     <div class="marks">{#each VIEWS as [name, make]}<button aria-pressed={app.sim === name} onclick={() => look(name, make)}>{name}</button>{/each}<button aria-pressed={!app.sim} onclick={() => look('')}>Tiến độ thật</button></div>
@@ -56,6 +61,6 @@
       <div class="marks"><button onclick={() => app.skip++}>Thêm 1 ngày</button><button onclick={() => { app.skip += 7; }}>Thêm 7 ngày</button><button onclick={() => { app.skip = 0; }}>Về hôm nay</button></div>
     {/if}
   {:else}
-    <p>Phần này chỉ dành cho tài khoản kiểm duyệt.</p>
+    <p>Phần này chỉ dành cho tài khoản admin.</p>{#if !app.user}<a class="cta" href="#toi">Đăng nhập</a>{/if}
   {/if}
 </div>

@@ -1,6 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.admin == true;
+    }
     // Each person reads and writes only their own progress.
     match /users/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
@@ -11,7 +15,14 @@ service cloud.firestore {
         // An old app version does not know "words", so it may not overwrite a document that has them.
         && (resource == null || !('words' in resource.data) || 'words' in request.resource.data);
     }
-    // The review right can be read by its owner and set only in the console.
+    // Admins share their remarks. Each admin writes only their own document.
+    match /feedback/{uid} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'data'])
+        && request.resource.data.name is string && request.resource.data.data is string;
+    }
+    // The admin right can be read by its owner and set only in the console.
     match /roles/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow write: if false;

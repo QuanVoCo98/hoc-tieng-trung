@@ -6,6 +6,8 @@
   import { SCENES } from './lib/scenes.js';
   import { TALKS } from './lib/talks.js';
   import { hush } from './lib/say.js';
+  import { screenKey } from './lib/admin.js';
+  import Feedback from './parts/Feedback.svelte';
   import Today from './views/Today.svelte';
   import Learn from './views/Learn.svelte';
   import Intro from './views/Intro.svelte';
@@ -78,6 +80,6 @@
   {/each}
 </nav>
 <main>
-  {#if app.sim}<p class="simbar">Đang xem như: {app.sim}. <a href="#duyet">Đổi hoặc thoát</a></p>{/if}
-  {#key route}<route.View {...route.props} />{/key}
+  {#if app.sim}<p class="simbar">Đang xem thử: {app.sim}. <a href="#duyet">Đổi hoặc thoát</a></p>{/if}
+  {#key route}<route.View {...route.props} />{#if app.reviewer && route.View !== Word && route.View !== Review}<Feedback id={screenKey(location.hash)} />{/if}{/key}
 </main>

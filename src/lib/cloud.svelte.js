@@ -14,19 +14,35 @@ export const startCloud = async () => {
     const fb = initializeApp(firebaseConfig), db = F.getFirestore(fb);
     auth = A.getAuth(fb);
     auth.languageCode = 'vi';
-    let stop = null;
+    let stop = null, stopNotes = null, shared = null;
     A.onAuthStateChanged(auth, (u) => {
-      stop?.(); stop = null;
-      app.reviewer = false;
+      stop?.(); stopNotes?.(); stop = stopNotes = shared = null;
+      app.reviewer = false; app.notes = []; app.shared = true;
       app.user = u && { uid: u.uid, email: u.email };
       if (!u) { useAccount(null, null); app.cloud = 'out'; return; }
       const me = F.doc(db, 'users', u.uid);
-      const send = () => F.setDoc(me, mine()).catch(() => { if (app.user?.uid === u.uid) app.cloud = 'error'; });
+      // [en]: ADMINS SEE EACH OTHER'S REMARKS. SENT AS ONE TEXT, ONLY WHEN THE CLOUD COPY DIFFERS
+      // [vn]: CÁC ADMIN XEM ĐƯỢC GÓP Ý CỦA NHAU. GỬI DẠNG MỘT CHUỖI, CHỈ KHI BẢN TRÊN MẠNG KHÁC
+      const share = () => {
+        const { checks } = mine();
+        if (!shared || !app.shared || app.cloud !== 'ok' || same({ checks: shared }, { checks })) return;
+        F.setDoc(F.doc(db, 'feedback', u.uid), { name: u.email ?? '', data: JSON.stringify(checks) }).catch(() => { if (app.user?.uid === u.uid) app.shared = false; });
+      };
+      const send = () => { share(); return F.setDoc(me, mine()).catch(() => { if (app.user?.uid === u.uid) app.cloud = 'error'; }); };
       app.cloud = 'wait';
       useAccount(u.uid, send);
-      // [en]: REVIEW RIGHT IS GIVEN ONLY IN THE FIREBASE CONSOLE
-      // [vn]: QUYỀN KIỂM DUYỆT CHỈ CẤP TRONG TRANG QUẢN TRỊ FIREBASE
-      F.getDoc(F.doc(db, 'roles', u.uid)).then((d) => { if (app.user?.uid === u.uid) app.reviewer = d.data()?.reviewer === true; }).catch(() => {});
+      // [en]: ADMIN RIGHT IS GIVEN ONLY IN THE FIREBASE CONSOLE
+      // [vn]: QUYỀN ADMIN CHỈ CẤP TRONG TRANG QUẢN TRỊ FIREBASE
+      F.getDoc(F.doc(db, 'roles', u.uid)).then((d) => {
+        if (app.user?.uid !== u.uid || d.data()?.admin !== true) return;
+        app.reviewer = true;
+        stopNotes = F.onSnapshot(F.collection(db, 'feedback'), (s) => {
+          const all = s.docs.map((x) => ({ uid: x.id, name: x.data().name, checks: JSON.parse(x.data().data) }));
+          app.notes = all.filter((x) => x.uid !== u.uid);
+          shared = all.find((x) => x.uid === u.uid)?.checks ?? {};
+          share();
+        }, () => { app.shared = false; });
+      }).catch(() => {});
       // [en]: LIVE SYNC: MERGE THE CLOUD COPY, SEND BACK ONLY WHAT IT LACKS
       // [vn]: ĐỒNG BỘ TRỰC TIẾP: GỘP BẢN TRÊN MẠNG, CHỈ GỬI PHẦN CÒN THIẾU
       stop = F.onSnapshot(me, (s) => {
@@ -35,6 +51,7 @@ export const startCloud = async () => {
         if (!same(all, mine())) setProgress(all);
         if (!same(all, s.data())) send();
         app.cloud = 'ok';
+        share();
       }, () => { app.cloud = 'error'; });
     });
   } catch { app.cloud = 'error'; }

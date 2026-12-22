@@ -7,11 +7,13 @@
   import { LESSONS } from '../lib/intro.js';
   import Head from '../parts/Head.svelte';
   import Scene from '../parts/Scene.svelte';
+  import Scope from '../parts/Scope.svelte';
   const list = LESSONS.filter((l) => l.kind === 'read').flatMap((l) => l.items);
 </script>
 
 <Head title="Nghe và nói" text="Hội thoại theo tranh, dùng từ HSK 1 đến 3 và từ chuyên ngành." />
 <div class="in stackv">
+  <Scope />
   <h2>Nghe khi bận tay</h2>
   <p class="m">Nghe liền một mạch, tắt màn hình vẫn chạy. Muốn nghe riêng một bài từ vựng thì mở bài đó rồi bấm Nghe.</p>
   <div class="marks"><a href="#nghe-tu/on-tap">Từ cần ôn hôm nay</a><a href="#nghe-tu/da-hoc">Từ đã học</a>{#each LEVELS as l}<a href="#nghe-cap/{l.id}">Hội thoại {l.name}</a>{/each}</div>

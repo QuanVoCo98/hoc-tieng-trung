@@ -10,7 +10,7 @@
 <Head title="Nhập môn" text="{IDS.length} bài. Đạt 80% bài kiểm tra thì bài sau mở ra." />
 <div class="in stackv">
   <a class="back" href="#hoc">‹ Kho bài học</a>
-  {#if app.reviewer}<p class="banner"><b>Đang kiểm duyệt.</b> Tất cả bài học đã mở.</p>{/if}
+  {#if app.reviewer}<p class="banner"><b>Tài khoản admin.</b> Tất cả bài học đã mở.</p>{/if}
   {#each GROUPS as [name, list], g}
     <section>
       <h2>{name}</h2>

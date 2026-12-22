@@ -3,9 +3,9 @@ import { hasVoice } from './say.js';
 import { gradeWord } from './srs.js';
 
 // #region STATE
-// [en]: cloud = none | out | wait | ok | error. skip, sim = REVIEWER TOOLS, NEVER SAVED
-// [vn]: cloud = none (CHƯA CẤU HÌNH) | out (CHƯA ĐĂNG NHẬP) | wait | ok | error. skip, sim = CÔNG CỤ KIỂM DUYỆT, KHÔNG LƯU
-export const app = $state({ user: null, reviewer: false, cloud: 'none', voice: hasVoice(), skip: 0, sim: '', p: empty() });
+// [en]: cloud = none | out | wait | ok | error. skip, sim = ADMIN TOOLS, NEVER SAVED. notes = REMARKS OF THE OTHER ADMINS
+// [vn]: cloud = none (CHƯA CẤU HÌNH) | out (CHƯA ĐĂNG NHẬP) | wait | ok | error. skip, sim = CÔNG CỤ ADMIN, KHÔNG LƯU. notes = GÓP Ý CỦA CÁC ADMIN KHÁC
+export const app = $state({ user: null, reviewer: false, notes: [], shared: true, cloud: 'none', voice: hasVoice(), skip: 0, sim: '', p: empty() });
 // [en]: BROWSERS LOAD THE VOICE LIST LATE
 // [vn]: TRÌNH DUYỆT NẠP DANH SÁCH GIỌNG ĐỌC TRỄ
 globalThis.speechSynthesis?.addEventListener('voiceschanged', () => { app.voice = hasVoice(); });
@@ -41,8 +41,8 @@ export const review = (zh, ok) => change((p) => gradeWord(p, zh, ok, now()));
 
 // #region REVIEWER
 export const simulate = (name, p) => { app.sim = name; app.skip = 0; app.p = name ? p : real; };
-export const mark = (zh, marks, note) => {
-  const add = (p) => ({ ...p, checks: { ...p.checks, [zh]: [Date.now(), marks, note] } });
+export const mark = (key, marks, note, fix = '') => {
+  const add = (p) => ({ ...p, checks: { ...p.checks, [key]: [Date.now(), marks, note, fix] } });
   setProgress(add(real));
   if (app.sim) app.p = add($state.snapshot(app.p));
   push?.();

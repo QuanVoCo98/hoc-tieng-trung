@@ -9,7 +9,7 @@
 <Head title={level.name} text="Đã học {known(app.p, level.words).length}/{level.words.length} từ, chia thành {level.topics.length} bài." />
 <div class="in stackv">
   <div class="row"><a class="back" href="#hoc">‹ Kho bài học</a><a class="cta" href="#hoc-tu/{level.id}">Học từ hôm nay</a></div>
-  {#if app.reviewer}<div class="banner row"><span><b>Đang kiểm duyệt.</b> Mở từng từ để đánh dấu.</span><a class="btn" href="#duyet">Bảng duyệt từ</a></div>{/if}
+  {#if app.reviewer}<div class="banner row"><span><b>Tài khoản admin.</b> Mở từng từ để đánh dấu hoặc sửa.</span><a class="btn" href="#duyet">Bảng admin</a></div>{/if}
   <div class="items">
     {#each level.topics as t, i}
       {@const n = known(app.p, t.words).length}

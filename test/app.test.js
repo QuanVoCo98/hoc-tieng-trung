@@ -10,6 +10,7 @@ import { chars, grade, numbers, syllables } from '../src/lib/speak.js';
 import { join, silence, talkSteps, wordSteps } from '../src/lib/track.js';
 import { ask, clashes, gameWords, image, round, sameOrder, tiles } from '../src/lib/ask.js';
 import { dailyPlan, due, gradeWord, known } from '../src/lib/srs.js';
+import { changes, learned, pack, SCOPES, screenKey, screenName, todo, unpack } from '../src/lib/admin.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { empty, isOpen, merge, passed, record, same, streak } from '../src/lib/progress.js';
 
@@ -169,4 +170,21 @@ test('audio: voices are mixed, an example follows its word, every sound the app 
     for (const l of s.lines) { assert.ok(ids.has(clipId(lineClip(s, l))) && ids.has(clipId(lineVi(s, l)))); assert.equal(lineVi(s, l)[0], lineClip(s, l)[0] === 'm' ? 'w' : 'v'); }
     assert.equal(new Set(s.lines.map((l) => lineClip(s, l)[0])).size, 2, s.id);
   }
+});
+test('admin: free play takes the chosen words first, every lesson fills every game', () => {
+  for (const s of SCOPES) {
+    const p = learned(s.words, at(1)), g = gameWords(p, 60), set = new Set(s.words);
+    assert.ok(g.length === 60 && g.slice(0, s.words.length).every((w) => set.has(w)), s.name);
+    assert.equal(due(p, at(1)).length, s.words.length, s.name);
+    assert.ok(g.filter((w) => { const n = tiles(w.ex).length; return n > 2 && n < 9; }).length >= 8, s.name);
+    assert.ok(gameWords(p, 40).reduce((o, w) => (clashes(w, o) ? o : [...o, w]), []).length >= 6, s.name);
+  }
+});
+test('admin: a correction shows what changed, and leaves the list once it is in the app', () => {
+  const w = WORDS[0], fix = pack({ ...w, vi: ' nghĩa | mới ' });
+  assert.equal(unpack(fix).vi, 'nghĩa mới'); assert.equal(changes(w, fix).length, 1); assert.equal(changes(w, '').length, 0);
+  for (const x of WORDS) assert.equal(changes(x, pack(x)).length, 0, x.key);
+  const list = todo({ [w.key]: [1, 'Sai nghĩa', '', fix], [WORDS[1].key]: [2, 'Đạt', ''], '@ghep-cap': [3, '4/5 sao', 'vui'], [WORDS[2].key]: [4, 'Sai nghĩa', '', pack(WORDS[2])] }, 'A');
+  assert.deepEqual(list.map((x) => x.key), ['@ghep-cap', w.key]); assert.equal(list[0].name, 'Ghép cặp nhanh');
+  assert.equal(screenKey('#canh/quan'), '@canh/quan'); assert.equal(screenKey(''), '@hom-nay'); assert.equal(screenName('@canh/quan'), 'Hội thoại: Ở quán ăn');
 });

@@ -1,6 +1,6 @@
 // #region SHAPE
-// [en]: words = { WORD: CARD }, SEE srs.js. checks = { WORD: [TIME, MARKS, NOTE] }, REVIEW MARKS
-// [vn]: words = { TỪ: THẺ }, XEM srs.js. checks = { TỪ: [LÚC, ĐÁNH DẤU, GHI CHÚ] }, KẾT QUẢ DUYỆT
+// [en]: words = { WORD: CARD }, SEE srs.js. checks = { WORD OR @SCREEN: [TIME, MARKS, NOTE, FIX] }, SEE admin.js
+// [vn]: words = { TỪ: THẺ }, XEM srs.js. checks = { TỪ HOẶC @MÀN HÌNH: [LÚC, ĐÁNH DẤU, GHI CHÚ, BẢN SỬA] }, XEM admin.js
 export const PASS = 80;
 export const empty = () => ({ lessons: {}, days: {}, words: {}, checks: {} });
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -49,7 +49,10 @@ export const round = (p, old, add, voice) => {
 // #region GAME WORDS
 // [en]: ABOUT 70% LEARNED WORDS AND 30% NEXT NEW WORDS
 // [vn]: KHOẢNG 70% TỪ ĐÃ HỌC VÀ 30% TỪ MỚI KẾ TIẾP
+// [en]: ADMIN FREE PLAY (only): THE CHOSEN WORDS FIRST, OTHERS JUST FILL UP
+// [vn]: ADMIN CHƠI TỰ DO (only): TỪ ĐÃ CHỌN TRƯỚC, THIẾU MỚI LẤY TỪ KHÁC
 export const gameWords = (p, n) => {
+  if (p.only) return [...shuffle(known(p)), ...shuffle(fresh(p))].slice(0, n);
   const old = shuffle(known(p)), add = shuffle(fresh(p).slice(0, Math.max(10, n - old.length)));
   const take = Math.min(old.length, Math.max(Math.ceil(n * 0.7), n - add.length));
   return shuffle([...old.slice(0, take), ...add.slice(0, n - take)]);

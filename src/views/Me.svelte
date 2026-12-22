@@ -41,7 +41,7 @@
     <h2>Tài khoản</h2>
     {#if app.user}
       <div class="set"><span><h3>{app.user.email}</h3><small>{STATE[app.cloud]}</small></span></div>
-      {#if app.reviewer}<p class="banner"><b>Quyền kiểm duyệt.</b> Tất cả bài học đã mở.</p><a class="btn" href="#duyet">Bảng duyệt từ</a>{/if}
+      {#if app.reviewer}<p class="banner"><b>Tài khoản admin.</b> Tất cả bài học đã mở.</p><a class="btn" href="#duyet">Bảng admin</a>{/if}
       <button class="btn" onclick={() => go(signOut)}>Đăng xuất</button>
     {:else if app.cloud === 'none'}
       <p>Tiến độ đang lưu trên máy này. Đăng nhập sẽ dùng được sau khi nối Firebase.</p>
