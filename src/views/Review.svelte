@@ -1,6 +1,6 @@
 <script>
   import { app, now, simulate } from '../lib/store.svelte.js';
-  import { LEVELS, WORDS } from '../lib/words.js';
+  import { LEVELS, SHOWN, WORDS } from '../lib/words.js';
   import { IDS } from '../lib/intro.js';
   import { dayKey, empty } from '../lib/progress.js';
   import { due, fresh, grade, known } from '../lib/srs.js';
@@ -42,7 +42,7 @@
   {#if app.reviewer}
     <div class="bar"><i style="width:{(100 * (WORDS.length - left.length)) / WORDS.length}%"></i></div>
     <div class="row"><p>Đã duyệt {WORDS.length - left.length}/{WORDS.length} từ, {list.length} góp ý chờ xử lý.</p>{#if left.length}<a class="cta" href="#tu/{WORDS.indexOf(left[0])}">Duyệt từ kế tiếp</a>{/if}</div>
-    <p class="m">{#each LEVELS as l, n}{n ? ', ' : ''}{l.name}: {l.words.filter((w) => !left.includes(w)).length}/{l.words.length}{/each}.</p>
+    <p class="m">{#each SHOWN as l, n}{n ? ', ' : ''}{l.name}: {l.words.filter((w) => !left.includes(w)).length}/{l.words.length}{/each}.</p>
     {#if !app.shared}<p class="err">Chưa gửi được góp ý cho admin khác. Góp ý vẫn lưu trong tài khoản của bạn.</p>{/if}
     {#if list.length}
       <div class="row"><h2>Góp ý chờ xử lý</h2><button class="btn" onclick={copy}>Chép danh sách</button></div>

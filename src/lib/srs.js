@@ -1,5 +1,5 @@
 import { createEmptyCard, fsrs, Rating, State } from 'ts-fsrs';
-import { WORDS } from './words.js';
+import { LEVELS, WORDS } from './words.js';
 import { dayKey } from './progress.js';
 
 // #region CARD
@@ -31,8 +31,8 @@ export const due = (p, now) => known(p).filter((w) => dayKey(new Date(p.words[w.
 // [en]: NEW WORDS CONTINUE THE LEVEL LEARNED LAST, THEN THE OTHER LEVELS
 // [vn]: TỪ MỚI TIẾP TỤC CẤP VỪA HỌC GẦN NHẤT, HẾT CẤP ĐÓ MỚI SANG CẤP KHÁC
 const going = (p) => {
-  const last = known(p).reduce((a, b) => (a && p.words[a.key][6] >= p.words[b.key][6] ? a : b), null)?.level;
-  return [...WORDS.filter((w) => w.level === last), ...WORDS.filter((w) => w.level !== last)];
+  const last = known(p).filter((w) => !w.shared).reduce((a, b) => (a && p.words[a.key][6] >= p.words[b.key][6] ? a : b), null)?.level;
+  return last ? [...new Set([...LEVELS[last - 1].words, ...WORDS])] : WORDS;
 };
 export const dailyPlan = (p, now, words = going(p)) => {
   const today = known(p).filter((w) => dayKey(new Date(p.words[w.key][6])) === dayKey(now)).length;

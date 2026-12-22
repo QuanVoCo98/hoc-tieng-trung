@@ -16,7 +16,7 @@
   <Scope />
   <h2>Nghe khi bận tay</h2>
   <p class="m">Nghe liền một mạch, tắt màn hình vẫn chạy. Muốn nghe riêng một bài từ vựng thì mở bài đó rồi bấm Nghe.</p>
-  <div class="marks"><a href="#nghe-tu/on-tap">Từ cần ôn hôm nay</a><a href="#nghe-tu/da-hoc">Từ đã học</a>{#each LEVELS as l}<a href="#nghe-cap/{l.id}">Hội thoại {l.name}</a>{/each}</div>
+  <div class="marks"><a href="#nghe-tu/on-tap">Từ cần ôn hôm nay</a><a href="#nghe-tu/da-hoc">Từ đã học</a>{#each LEVELS.filter((l) => [...SCENES, ...TALKS].some((s) => s.level === l.id)) as l}<a href="#nghe-cap/{l.id}">Hội thoại {l.name}</a>{/each}</div>
   <h2>Luyện nói</h2>
   <p class="m">Nói theo mẫu, máy nghe và chỉ ra chữ nói sai. Muốn đóng vai thì mở một hội thoại rồi bấm Đóng vai.</p>
   <div class="marks"><a href="#noi">Nói 10 từ đã học</a></div>

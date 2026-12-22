@@ -58,7 +58,7 @@
     if (page === 'dien-tu') return { tab: 'choi', View: Session, props: { game: true } };
     if (page === 'canh' && scene) return { tab: 'nghe', View: Talk, props: { scene } };
     if (page === 'nghe-bai' && topic) return { tab: 'nghe', View: Hear, props: { topic } };
-    if (page === 'nghe-cap' && LEVELS[id - 1]) return { tab: 'nghe', View: Hear, props: { level: LEVELS[id - 1] } };
+    if (page === 'nghe-cap' && [...SCENES, ...TALKS].some((s) => s.level === Number(id))) return { tab: 'nghe', View: Hear, props: { level: LEVELS[id - 1] } };
     if (page === 'nghe-tu') return { tab: 'nghe', View: Hear, props: { kind: id } };
     if (page === 'noi') return { tab: 'nghe', View: Speak, props: { topic } };
     if (page === 'dong-vai' && scene) return { tab: 'nghe', View: Speak, props: { scene } };

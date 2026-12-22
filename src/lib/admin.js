@@ -1,4 +1,4 @@
-import { LEVELS, TOPICS, WORDS } from './words.js';
+import { LEVELS, SHOWN, TOPICS, WORDS } from './words.js';
 import { IDS, LESSONS } from './intro.js';
 import { SCENES } from './scenes.js';
 import { TALKS } from './talks.js';
@@ -46,5 +46,5 @@ export const learned = (words, now) => {
   const t = +now, old = t - 864e5;
   return { ...empty(), only: true, lessons: Object.fromEntries(IDS.map((id) => [id, 90])), words: Object.fromEntries(words.map((w) => [w.key, [t, 3, 5, 1, 0, old, old]])) };
 };
-export const SCOPES = [{ name: 'Tất cả từ', words: WORDS }, ...LEVELS.flatMap((l) => [{ name: `Cả ${l.name}`, words: l.words, level: l }, ...l.topics.map((t) => ({ name: `${l.name}, bài ${t.no}: ${t.title}`, words: t.words, level: l }))])];
+export const SCOPES = [{ name: 'Tất cả từ', words: WORDS }, ...SHOWN.flatMap((l) => [{ name: `Cả ${l.name}`, words: l.words, level: l }, ...l.topics.map((t) => ({ name: `${l.name}, bài ${t.no}: ${t.title}`, words: t.words, level: l }))])];
 // #endregion

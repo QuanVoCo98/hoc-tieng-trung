@@ -1,7 +1,7 @@
 <script>
   import { app, now } from '../lib/store.svelte.js';
   import { forgot, google, signIn, signOut, signUp } from '../lib/cloud.svelte.js';
-  import { LEVELS, WORDS } from '../lib/words.js';
+  import { SHOWN, WORDS } from '../lib/words.js';
   import { GROUPS, IDS } from '../lib/intro.js';
   import { passed, streak } from '../lib/progress.js';
   import { due, known } from '../lib/srs.js';
@@ -25,7 +25,7 @@
 <div class="in two">
   <section class="stackv">
     <h2>Từ vựng</h2>
-    {#each LEVELS as l}
+    {#each SHOWN as l}
       {@const n = known(app.p, l.words).length}
       <div><div class="row"><h3>{l.name}</h3><span>{n}/{l.words.length}</span></div><div class="bar"><i style="width:{(100 * n) / l.words.length}%"></i></div></div>
     {/each}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GROUPS, IDS, LESSONS } from '../src/lib/intro.js';
 import { lessonQuiz, toneOf, toneQuiz, TONE_POOL } from '../src/lib/quiz.js';
-import { LEVELS, WORDS } from '../src/lib/words.js';
+import { LEVELS, SHOWN, WORDS } from '../src/lib/words.js';
 import { SCENES } from '../src/lib/scenes.js';
 import { TALKS } from '../src/lib/talks.js';
 import { allClips, clipId, exClip, lineClip, lineVi, meanClip, wordClip } from '../src/lib/clips.js';
@@ -59,12 +59,15 @@ test('streak: counts back from today, or yesterday if today is empty', () => {
 });
 
 const han = (s) => s.replace(/[^\u4e00-\u9fff]/g, '');
-const inList = (t, level) => { const ok = [true]; for (let i = 0; i < t.length; i++) if (ok[i]) for (const w of WORDS) if ((w.level === level || w.level <= Math.min(level, 3)) && t.startsWith(w.zh, i)) ok[i + w.zh.length] = true; else if (level > 1 && t[i] === '没') ok[i + 1] = true; return !!ok[t.length]; };
+// [en]: WORDS A LEVEL MAY USE: HSK UP TO IT, WORK VOCABULARY USES HSK 1-3 AND ITSELF
+// [vn]: TỪ MỘT CẤP ĐƯỢC DÙNG: HSK TỚI CẤP ĐÓ, TỪ CHUYÊN NGÀNH DÙNG HSK 1-3 VÀ CHÍNH NÓ
+const ALLOW = LEVELS.map((l) => new Set([...(l.id > 1 ? ['没'] : []), ...(l.name.startsWith('HSK') ? SHOWN.slice(0, SHOWN.indexOf(l) + 1) : [...SHOWN.slice(0, 3), l]).flatMap((x) => x.words.map((w) => w.zh))]));
+const inList = (t, level) => { const ok = [true]; for (let i = 0; i < t.length; i++) if (ok[i]) for (let k = 1; k < 7; k++) if (ALLOW[level - 1].has(t.slice(i, i + k))) ok[i + k] = true; return !!ok[t.length]; };
 const at = (d) => new Date(2027, 0, d, 9);
-test('words: 300 + 200 + 500 HSK, 160 + 120 work words, sentences stay inside the level, every picture exists', () => {
-  assert.equal(new Set(WORDS.map((w) => w.key)).size, 1280);
-  assert.deepEqual(LEVELS.map((l) => l.words.length), [300, 200, 500, 160, 120]);
-  assert.ok(LEVELS.every((l) => l.topics.every((t) => t.words.length === 10 && t.glyph)));
+test('words: every level complete, sentences stay inside the level, every picture exists', () => {
+  assert.equal(new Set(WORDS.map((w) => w.key)).size, WORDS.length);
+  assert.deepEqual(LEVELS.map((l) => l.words.length), [300, 200, 500, 160, 120, 990]);
+  assert.ok(LEVELS.every((l) => new Set(l.words).size === l.words.length && l.topics.every((t) => t.words.length > 7 && t.words.length < 15 && t.glyph)));
   for (const w of WORDS) {
     assert.ok(w.py && w.vi && w.exPy && w.exVi && w.ex.includes(w.zh) && inList(han(w.ex), w.level), w.zh);
     if (image(w)) assert.ok(existsSync(new URL('../public/' + image(w), import.meta.url)), w.pic);
@@ -91,13 +94,13 @@ test('spaced repetition: gaps grow, a miss brings the word back, one grade a day
   const miss = gradeWord(p, '猫', false, new Date(card[0])).words['猫'];
   assert.ok(miss[0] - miss[5] < gap && miss[4] === 1 && miss[6] === +at(1));
 });
-test('daily plan: 120 days with no backlog, all 1280 words learned', () => {
+test('daily plan: no backlog, every word learned', () => {
   let p = empty(), most = 0;
-  for (let d = 1; d <= 120; d++) {
-    for (let lap = 0; lap < 15; lap++) { const { old, add } = dailyPlan(p, at(d)); assert.ok(old.length <= 14 && add.length <= 6); for (const [i, w] of [...old, ...add].entries()) p = gradeWord(p, w.key, i % 8 !== 7, at(d)); }
+  for (let d = 1; d <= WORDS.length / 12 + 14; d++) {
+    for (let lap = 0; lap < 25; lap++) { const { old, add } = dailyPlan(p, at(d)); if (!old.length && !add.length) break; assert.ok(old.length <= 14 && add.length <= 6); for (const [i, w] of [...old, ...add].entries()) p = gradeWord(p, w.key, i % 8 !== 7, at(d)); }
     most = Math.max(most, due(p, at(d)).length);
   }
-  assert.equal(known(p).length, 1280); assert.equal(most, 0);
+  assert.equal(known(p).length, WORDS.length); assert.equal(most, 0);
 });
 test('round: a new word is shown before it is asked, games mix old and new', () => {
   const add = WORDS.slice(0, 6), old = WORDS.slice(20, 34), list = round(empty(), old, add, true);
