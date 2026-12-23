@@ -4,6 +4,7 @@ import hsk3 from './hsk3.js';
 import dien from './dien.js';
 import ketoan from './ketoan.js';
 import hsk4 from './hsk4.js';
+import hsk5 from './hsk5.js';
 
 // #region LEVELS
 // [en]: key = NAME OF THE WORD IN THE SAVED PROGRESS, A DIGIT TELLS HOMOGRAPHS APART (还, 还2)
@@ -13,8 +14,8 @@ export const WORDS = [], TOPICS = [];
 // [vn]: CẤP 4 VÀ 5 LÀ TỪ CHUYÊN NGÀNH DỰA TRÊN HSK 1-3. CẤP MỚI THÊM VÀO CUỐI ĐỂ SỐ BÀI ĐÃ LƯU KHÔNG ĐỔI
 // [en]: A ROW WITH ONLY A KEY IS A WORD ALREADY IN AN EARLIER LEVEL, ONE PROGRESS FOR BOTH
 // [vn]: DÒNG CHỈ CÓ TỪ LÀ TỪ ĐÃ CÓ Ở CẤP TRƯỚC, DÙNG CHUNG MỘT TIẾN ĐỘ
-const NAMES = ['HSK 1', 'HSK 2', 'HSK 3', 'Điện – Tự động hoá', 'Kế toán', 'HSK 4'], PAGES = ['hsk1', 'hsk2', 'hsk3', 'dien', 'ke-toan', 'hsk4'], BY = new Map();
-export const LEVELS = [hsk1, hsk2, hsk3, dien, ketoan, hsk4].map((raw, n) => {
+const NAMES = ['HSK 1', 'HSK 2', 'HSK 3', 'Điện – Tự động hoá', 'Kế toán', 'HSK 4', 'HSK 5'], PAGES = ['hsk1', 'hsk2', 'hsk3', 'dien', 'ke-toan', 'hsk4', 'hsk5'], BY = new Map();
+export const LEVELS = [hsk1, hsk2, hsk3, dien, ketoan, hsk4, hsk5].map((raw, n) => {
   const level = n + 1, topics = raw.trim().split('\n#').map((block, i) => {
     const [head, ...rows] = block.replace(/^#/, '').split('\n');
     const [title, glyph] = head.split('|');
