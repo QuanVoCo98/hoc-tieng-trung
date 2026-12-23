@@ -9,10 +9,10 @@ import { allClips, clipId, exClip, lineClip, lineVi, meanClip, wordClip } from '
 import { chars, grade, numbers, syllables } from '../src/lib/speak.js';
 import { join, silence, talkSteps, wordSteps } from '../src/lib/track.js';
 import { ask, clashes, gameWords, image, round, sameOrder, tiles } from '../src/lib/ask.js';
-import { dailyPlan, due, gradeWord, known } from '../src/lib/srs.js';
+import { dailyPlan, due, grade as mark, gradeWord, known } from '../src/lib/srs.js';
 import { changes, learned, pack, SCOPES, screenKey, screenName, todo, unpack } from '../src/lib/admin.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { empty, isOpen, merge, passed, record, same, streak } from '../src/lib/progress.js';
+import { empty, isOpen, merge, passed, record, same, streak, unwrap, wrap } from '../src/lib/progress.js';
 
 test('content: ids unique, 100 radicals, no empty fields', () => {
   assert.equal(new Set(IDS).size, IDS.length);
@@ -66,7 +66,7 @@ const inList = (t, level) => { const ok = [true]; for (let i = 0; i < t.length; 
 const at = (d) => new Date(2027, 0, d, 9);
 test('words: every level complete, sentences stay inside the level, every picture exists', () => {
   assert.equal(new Set(WORDS.map((w) => w.key)).size, WORDS.length);
-  assert.deepEqual(LEVELS.map((l) => l.words.length), [300, 200, 500, 160, 120, 990, 1579]);
+  assert.deepEqual(LEVELS.map((l) => l.words.length), [300, 200, 500, 160, 120, 990, 1579, 1777]);
   assert.ok(LEVELS.every((l) => new Set(l.words).size === l.words.length && l.topics.every((t) => t.words.length > 7 && t.words.length < 15 && t.glyph)));
   for (const w of WORDS) {
     assert.ok(w.py && w.vi && w.exPy && w.exVi && w.ex.includes(w.zh) && inList(han(w.ex), w.level), w.zh);
@@ -95,9 +95,9 @@ test('spaced repetition: gaps grow, a miss brings the word back, one grade a day
   assert.ok(miss[0] - miss[5] < gap && miss[4] === 1 && miss[6] === +at(1));
 });
 test('daily plan: no backlog, every word learned', () => {
-  let p = empty(), most = 0;
+  const p = empty(); let most = 0;
   for (let d = 1; d <= WORDS.length / 12 + 14; d++) {
-    for (let lap = 0; lap < 25; lap++) { const { old, add } = dailyPlan(p, at(d)); if (!old.length && !add.length) break; assert.ok(old.length <= 14 && add.length <= 6); for (const [i, w] of [...old, ...add].entries()) p = gradeWord(p, w.key, i % 8 !== 7, at(d)); }
+    for (let lap = 0; lap < 25; lap++) { const { old, add } = dailyPlan(p, at(d)); if (!old.length && !add.length) break; assert.ok(old.length <= 14 && add.length <= 6); for (const [i, w] of [...old, ...add].entries()) p.words[w.key] = mark(p.words[w.key], i % 8 !== 7, at(d)); }
     most = Math.max(most, due(p, at(d)).length);
   }
   assert.equal(known(p).length, WORDS.length); assert.equal(most, 0);
@@ -115,6 +115,22 @@ test('sync: the newest card and review mark win, in any order', () => {
   assert.ok(same(merge(a, b), merge(b, a)) && !same(a, b));
   assert.equal(merge(a, b).words['猫'][5], 6); assert.equal(merge(a, b).checks['猫'][1], 'Đạt');
   assert.deepEqual(merge({ lessons: { x: 1 }, days: {} }, empty()), { ...empty(), lessons: { x: 1 } });
+});
+test('sync: cards travel as one text, and settle with a device on the old version', () => {
+  const card = (t) => [t + 9, 1, 5, 1, 0, t, 1], p = (words) => ({ ...empty(), words });
+  const a = p({ 你: card(20), 好: card(5) });
+  assert.ok(same(unwrap(wrap(a)), a) && same(unwrap(a), a) && unwrap(undefined) === undefined);
+  assert.equal(Object.keys(wrap(a).words).length, 1);
+  // [en]: OLD VERSION: MERGES WITHOUT KNOWING THE TEXT. TWO SENDS, THEN QUIET
+  // [vn]: BẢN CŨ: GỘP MÀ KHÔNG BIẾT CHUỖI GỘP. GỬI HAI LẦN RỒI YÊN
+  let cloud = wrap(a, 100), old = p({ 我: card(7), 你: card(10) });
+  for (const next of [p({ ...a.words, 是: card(30) }), null]) {
+    old = merge(cloud, old); cloud = old;
+    const mine = merge(unwrap(cloud), next ?? a);
+    if (next) { assert.ok(!same(mine, unwrap(cloud))); cloud = wrap(mine, 200); continue; }
+    assert.ok(same(mine, unwrap(cloud)) && same(merge(cloud, old), cloud));
+    assert.deepEqual(mine.words, { 你: card(20), 好: card(5), 我: card(7), 是: card(30) });
+  }
 });
 test('sentence order: tiles rebuild the sentence, time word may move', () => {
   let n = 0;

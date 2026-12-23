@@ -6,6 +6,9 @@ export default defineConfig({
   // [en]: RELATIVE PATHS SO ANY GITHUB PAGES REPO NAME WORKS
   // [vn]: ĐƯỜNG DẪN TƯƠNG ĐỐI ĐỂ TÊN REPO NÀO CŨNG CHẠY
   base: './',
+  // [en]: ONE FILE PER LEVEL, SO A SMALL CHANGE DOES NOT DOWNLOAD ALL WORDS AGAIN
+  // [vn]: MỖI CẤP MỘT FILE, ĐỂ SỬA NHỎ KHÔNG PHẢI TẢI LẠI MỌI TỪ
+  build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: (id) => id.match(/src\/lib\/(hsk\d+|mp3|like)\.js/)?.[1] ?? null }] } } } },
   plugins: [
     svelte(),
     VitePWA({

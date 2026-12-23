@@ -23,6 +23,19 @@ const flat = (p) => JSON.stringify(Object.keys(empty()).map((k) => sorted(p?.[k]
 export const same = (a, b) => flat(a) === flat(b);
 // #endregion
 
+// #region CLOUD FORM
+// [en]: FIRESTORE INDEXES EVERY NUMBER OF EVERY CARD (40,000 AT MOST), SO ALL CARDS GO AS ONE TEXT.
+// [en]: IT LOOKS LIKE A CARD WITH THE SENDING TIME, SO AN OLD APP VERSION KEEPS THE NEWEST ONE
+// [vn]: FIRESTORE LẬP CHỈ MỤC TỪNG SỐ CỦA MỖI THẺ (TỐI ĐA 40.000), NÊN GỬI MỌI THẺ TRONG MỘT CHUỖI.
+// [vn]: CHUỖI CÓ DẠNG MỘT THẺ KÈM LÚC GỬI, ĐỂ BẢN APP CŨ LUÔN GIỮ BẢN MỚI NHẤT
+export const wrap = (p, now = Date.now()) => ({ ...p, words: { '*': [JSON.stringify(p.words), 0, 0, 0, 0, now] } });
+export const unwrap = (d) => {
+  if (!d?.words?.['*']) return d;
+  const { '*': all, ...old } = d.words;
+  return { ...d, words: lastCard(JSON.parse(all[0]), old) };
+};
+// #endregion
+
 // #region RULES
 export const passed = (p, id) => (p.lessons[id] ?? 0) >= PASS;
 export const isOpen = (p, ids, i, reviewer) => reviewer || i === 0 || passed(p, ids[i]) || passed(p, ids[i - 1]);

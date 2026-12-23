@@ -25,7 +25,8 @@ export const gradeWord = (p, key, ok, now) => {
 export const SIZE = 20, NEW_PER_ROUND = 6, NEW_PER_DAY = 12;
 export const known = (p, words = WORDS) => words.filter((w) => p.words[w.key]);
 export const fresh = (p, words = WORDS) => words.filter((w) => !p.words[w.key]);
-export const due = (p, now) => known(p).filter((w) => dayKey(new Date(p.words[w.key][0])) <= dayKey(now)).sort((a, b) => p.words[a.key][0] - p.words[b.key][0]);
+const midnight = (now, days) => +new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
+export const due = (p, now, end = midnight(now, 1)) => known(p).filter((w) => p.words[w.key][0] < end).sort((a, b) => p.words[a.key][0] - p.words[b.key][0]);
 // [en]: ONE ROUND: 14 DUE WORDS AND 6 NEW WORDS, AT MOST 12 NEW WORDS A DAY
 // [vn]: MỘT LƯỢT: 14 TỪ ĐẾN HẠN VÀ 6 TỪ MỚI, MỖI NGÀY TỐI ĐA 12 TỪ MỚI
 // [en]: NEW WORDS CONTINUE THE LEVEL LEARNED LAST, THEN THE OTHER LEVELS
@@ -35,7 +36,8 @@ const going = (p) => {
   return last ? [...new Set([...LEVELS[last - 1].words, ...WORDS])] : WORDS;
 };
 export const dailyPlan = (p, now, words = going(p)) => {
-  const today = known(p).filter((w) => dayKey(new Date(p.words[w.key][6])) === dayKey(now)).length;
+  const start = midnight(now, 0), end = midnight(now, 1);
+  const today = known(p).filter((w) => p.words[w.key][6] >= start && p.words[w.key][6] < end).length;
   return { old: due(p, now).slice(0, SIZE - NEW_PER_ROUND), add: fresh(p, words).slice(0, Math.max(0, Math.min(NEW_PER_ROUND, NEW_PER_DAY - today))) };
 };
 // #endregion

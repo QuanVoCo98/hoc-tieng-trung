@@ -1,6 +1,6 @@
 import { firebaseConfig } from './firebase-config.js';
 import { app, mine, setProgress, useAccount } from './store.svelte.js';
-import { merge, same } from './progress.js';
+import { merge, same, unwrap, wrap } from './progress.js';
 
 let A, auth;
 
@@ -28,7 +28,7 @@ export const startCloud = async () => {
         if (!shared || !app.shared || app.cloud !== 'ok' || same({ checks: shared }, { checks })) return;
         F.setDoc(F.doc(db, 'feedback', u.uid), { name: u.email ?? '', data: JSON.stringify(checks) }).catch(() => { if (app.user?.uid === u.uid) app.shared = false; });
       };
-      const send = () => { share(); return F.setDoc(me, mine()).catch(() => { if (app.user?.uid === u.uid) app.cloud = 'error'; }); };
+      const send = () => { share(); return F.setDoc(me, wrap(mine())).catch(() => { if (app.user?.uid === u.uid) app.cloud = 'error'; }); };
       app.cloud = 'wait';
       useAccount(u.uid, send);
       // [en]: ADMIN RIGHT IS GIVEN ONLY IN THE FIREBASE CONSOLE
@@ -47,9 +47,9 @@ export const startCloud = async () => {
       // [vn]: ĐỒNG BỘ TRỰC TIẾP: GỘP BẢN TRÊN MẠNG, CHỈ GỬI PHẦN CÒN THIẾU
       stop = F.onSnapshot(me, (s) => {
         if (s.metadata.fromCache && !s.exists()) return;
-        const all = merge(s.data(), mine());
+        const cloud = unwrap(s.data()), all = merge(cloud, mine());
         if (!same(all, mine())) setProgress(all);
-        if (!same(all, s.data())) send();
+        if (!same(all, cloud)) send();
         app.cloud = 'ok';
         share();
       }, () => { app.cloud = 'error'; });
