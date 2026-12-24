@@ -27,6 +27,9 @@ export default defineConfig({
         ]
       },
       workbox: {
+        // [en]: THE HSK 7–9 STROKE FILE IS OVER THE 2 MB LIMIT
+        // [vn]: FILE NÉT CHỮ HSK 7–9 LỚN HƠN MỨC MẶC ĐỊNH 2 MB
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,png,svg}', 'strokes/*.json'],
         runtimeCaching: [
           { urlPattern: /\/mp3\/\w+\.mp3$/, handler: 'CacheFirst', options: { cacheName: 'tieng', rangeRequests: true, cacheableResponse: { statuses: [200] } } },

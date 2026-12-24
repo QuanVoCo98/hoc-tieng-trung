@@ -9,7 +9,7 @@
   const done = $derived(IDS.filter((id) => passed(app.p, id)).length);
   const DECKS = [['人', '#1746a2', 'Chào hỏi, gia đình, ăn uống, mua sắm'], ['家', '#1f6591', 'Đi đường, thể thao, du lịch, việc hằng ngày'], ['国', '#3c4a78', 'Công việc, cảm xúc, thiên nhiên, cách nối câu'],
     ['电', '#a84d14', 'Linh kiện, PLC, servo, biến tần, an toàn'], ['账', '#0b6e58', 'Chứng từ, tài khoản, thuế, báo cáo'],
-    ['职', '#7a3b69', 'Trường lớp, công ty, đời sống, liên từ nối câu'], ['社', '#2f6f8f', 'Xã hội, kinh tế, truyền thông, lập luận'], ['文', '#7a4b2a', 'Văn hoá, thiên nhiên, công nghệ, xã hội']];
+    ['职', '#7a3b69', 'Trường lớp, công ty, đời sống, liên từ nối câu'], ['社', '#2f6f8f', 'Xã hội, kinh tế, truyền thông, lập luận'], ['文', '#7a4b2a', 'Văn hoá, thiên nhiên, công nghệ, xã hội'], ['博', '#3d3a7c', 'Từ cao cấp, văn viết, thành ngữ, báo chí']];
 </script>
 
 <Head title="Kho bài học" text="Bắt đầu từ Nhập môn để đọc đúng pinyin và hiểu cách viết chữ." />

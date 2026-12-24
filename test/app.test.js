@@ -66,7 +66,7 @@ const inList = (t, level) => { const ok = [true]; for (let i = 0; i < t.length; 
 const at = (d) => new Date(2027, 0, d, 9);
 test('words: every level complete, sentences stay inside the level, every picture exists', () => {
   assert.equal(new Set(WORDS.map((w) => w.key)).size, WORDS.length);
-  assert.deepEqual(LEVELS.map((l) => l.words.length), [300, 200, 500, 160, 120, 990, 1579, 1777]);
+  assert.deepEqual(LEVELS.map((l) => l.words.length), [300, 200, 500, 160, 120, 990, 1579, 1777, 5562]);
   assert.ok(LEVELS.every((l) => new Set(l.words).size === l.words.length && l.topics.every((t) => t.words.length > 7 && t.words.length < 15 && t.glyph)));
   for (const w of WORDS) {
     assert.ok(w.py && w.vi && w.exPy && w.exVi && w.ex.includes(w.zh) && inList(han(w.ex), w.level), w.zh);
