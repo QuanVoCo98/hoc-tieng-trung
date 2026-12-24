@@ -28,5 +28,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # [en]: GITHUB NEEDS A MOMENT TO LIST A BIG PACKAGE
+      # [vn]: GITHUB CẦN CHÚT THỜI GIAN MỚI THẤY GÓI LỚN
+      - run: sleep 30
       - id: deployment
         uses: actions/deploy-pages@v4
